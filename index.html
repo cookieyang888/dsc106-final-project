@@ -9,7 +9,7 @@
     <div class="flight-copy">
       <p class="flight-kicker" id="flight-kicker">A warming world</p>
       <h1 id="flight-title">Beyond the <em>yearly average.</em></h1>
-      <p id="flight-description">London and New York can land within 0.02 °C of each other in projected annual warming. How far apart can they get in a single month?</p>
+      <p id="flight-description">Explore how warming changes over time and across seasons near four cities. How much can an annual average hide?</p>
       <nav class="flight-destinations" aria-label="Globe destinations">
         <button type="button" disabled data-city="London">London</button>
         <button type="button" disabled data-city="New York">New York</button>
@@ -31,10 +31,10 @@
         <span id="story-location"></span>
       </div>
       <p class="eyebrow">BEYOND THE YEARLY AVERAGE</p>
-      <h2 id="evidence-title" tabindex="-1">How much can an annual average hide?</h2>
-      <p id="evidence-intro">Two projections can have nearly identical annual averages. Look month by month to see where those futures diverge.</p>
+      <h2 id="evidence-title" tabindex="-1">How does warming compare month by month?</h2>
+      <p id="evidence-intro">See how the gap in projected warming changes through the year.</p>
       <nav class="story-views" aria-label="Explore the evidence">
-        <a href="#match" data-story-target="match" aria-current="step">Monthly reveal</a>
+        <a href="#match" data-story-target="match" aria-current="step">Monthly comparison</a>
         <a href="#explore" data-story-target="explore">Warming over time</a>
         <a href="#seasonal" data-story-target="seasonal">Seasonal patterns</a>
       </nav>
@@ -47,23 +47,22 @@
 <div class="period-controls"><div><strong>Choose a period</strong><p>Use the presets or enter years. The trend chart also supports dragging to select a range.</p></div><form id="year-form"><label for="start">From<input id="start" type="number" min="2015" max="2099" value="2081" required></label><label for="end">To<input id="end" type="number" min="2016" max="2100" value="2100" required></label><button type="submit">Apply years</button></form><div class="presets" aria-label="Suggested periods"><button type="button" data-range="2021,2040">Near term</button><button type="button" data-range="2041,2060">Mid-century</button><button type="button" data-range="2081,2100" aria-pressed="true">Late century</button></div></div><p id="year-error" class="error" role="alert" hidden></p>    </div>
     <section id="match" class="year-card" aria-labelledby="match-title">
       <div class="year-heading">
-        <div><h3 id="match-title">Open up the annual average</h3><p>2081–2100 compared with 1985–2014</p></div>
-        <button id="custom-comparison-toggle" type="button" aria-expanded="false" aria-controls="custom-comparison-controls" disabled>Compare two cities</button>
+        <h3 id="match-title">Annual and monthly warming</h3>
+        <p>2081–2100 compared with 1985–2014</p>
       </div>
-      <div id="custom-comparison-controls" class="city-pair-controls" role="group" aria-label="Cities to compare" aria-describedby="custom-comparison-pathway" hidden>
+      <div id="custom-comparison-controls" class="city-pair-controls" role="group" aria-label="Cities to compare" aria-describedby="custom-comparison-pathway">
         <p id="custom-comparison-pathway">Both cities use SSP2-4.5 (intermediate emissions).</p>
-        <label class="control-label" for="comparison-city-a">First city<select id="comparison-city-a"></select></label>
-        <label class="control-label" for="comparison-city-b">Second city<select id="comparison-city-b"></select></label>
+        <label class="control-label" for="comparison-city-a">First city<select id="comparison-city-a" disabled><option value="">Choose a city</option></select></label>
+        <label class="control-label" for="comparison-city-b">Second city<select id="comparison-city-b" disabled><option value="">Choose a city</option></select></label>
       </div>
       <div id="match-chart" class="year-chart" hidden></div>
-      <div class="year-legend" aria-hidden="true"><span>−1 °C</span><span class="year-ramp"></span><span>+8 °C</span></div>
+      <div class="year-legend" aria-hidden="true" hidden><span>−1 °C</span><span class="year-ramp"></span><span>+8 °C</span></div>
       <div class="year-gaps" aria-hidden="true" hidden>
         <div><span>Annual gap</span><strong id="annual-gap"></strong></div>
 
         <div><span id="month-gap-label"></span><strong id="month-gap"></strong></div>
       </div>
-      <div class="year-action"><button id="match-toggle" type="button" aria-controls="match-chart" disabled>Reveal the months</button><p id="match-result" role="status">Loading temperature projections…</p></div>
-      <p class="year-footnote">Once the months are visible, select any month to see the difference between the two projections.</p>
+      <div class="year-action"><button id="match-toggle" type="button" aria-controls="match-chart" disabled hidden>Show the annual average</button><p id="match-result" role="status">Choose two different cities to compare their warming.</p></div>
     </section>
     <section id="explore" class="chart-section" aria-labelledby="trend-heading">
       <div class="chart-heading"><div><h3 id="trend-heading">A year is noisy. A trend tells more.</h3><p>Temperature change near <strong class="place">San Diego</strong>, relative to 1985–2014.</p></div><fieldset class="segmented"><legend class="sr-only">Trend display</legend><label><input type="radio" name="view" value="smooth" checked><span>20-year average</span></label><label><input type="radio" name="view" value="annual"><span>Annual values</span></label></fieldset></div>
@@ -83,7 +82,7 @@
   <section id="takeaway" class="takeaway" aria-labelledby="takeaway-title">
     <p class="eyebrow">WHAT THE AVERAGE LEAVES OUT</p>
     <h2 id="takeaway-title">Similar averages can hide different seasons.</h2>
-    <p>London under SSP5-8.5 and New York under SSP1-2.6 differ by about <strong>0.02 °C</strong> in annual warming for 2081–2100. In April the gap is <strong>2.17 °C</strong>. To understand how a place might warm, ask which pathway, which years, and which month the number describes.</p>
+    <p>For example, under SSP2-4.5, projected warming near New Delhi and New York in 2081–2100 differs by <strong>0.35 °C</strong> annually and <strong>2.92 °C</strong> in April. When you compare cities, check how the annual gap changes from month to month.</p>
   </section>
 <section id="methods" class="methods"><div><p class="eyebrow">READING THE DATA</p><h2>One model.<br>A window into possibilities.</h2></div><div><p>The globe uses Natural Earth’s public-domain 1:110m land boundaries. The temperature results come from <strong>CMIP6 CESM2 / NCAR</strong>, member <code>r4i1p1f1</code>, native grid <code>gn</code>, monthly near-surface air temperature (<code>tas</code>). Locations refer to the nearest coarse model grid cell, not observed city temperatures. Scenario labels identify alternative pathways; they are not probabilities.</p><p>All changes use <strong>1985–2014 as the baseline</strong>, not a preindustrial baseline. Annual means are weighted by days in the model’s no-leap calendar. The trend view uses trailing 20-year means, labeled by the last year in each window; the first complete scenario-only window ends in 2034. Faint lines preserve annual variability.</p><p>The seasonal view averages each calendar month across your selected years and subtracts that month’s historical average. The comparison table averages annual anomalies over the same selected period. A single model member does not represent the range of model uncertainty, and these local anomalies should not be read as global warming targets.</p><div class="source-links"><a href="https://storage.googleapis.com/cmip6/cmip6-zarr-consolidated-stores.csv">CMIP6 source catalog</a><a href="data/source_metadata.json">Exact model sources</a><a href="data/climate_annual.csv" download>Annual data CSV</a><a href="data/climate_monthly.csv" download>Monthly data CSV</a></div><details><summary>View monthly values for this selection</summary><div class="data-table-wrap"><table id="monthly-table"><caption id="monthly-caption"></caption><thead><tr><th scope="col">Month</th><th scope="col">SSP1-2.6 (°C)</th><th scope="col">SSP2-4.5 (°C)</th><th scope="col">SSP5-8.5 (°C)</th></tr></thead><tbody></tbody></table></div></details></div></section>
 <details id="progress" class="progress"><summary>Prototype development notes</summary><p>These notes reflect the initial prototype.</p><div class="progress-grid"><article><h3>What have we done so far?</h3><p>We prepared monthly and annual temperature projections for London, New York, San Diego, and New Delhi under three emissions pathways. We built an interactive globe as the opening view of the project. Readers can drag to rotate the globe, zoom in or out, and select a city to fly to it. Rotating a city near the center updates the introduction and its projected warming. Below the globe, we built a monthly comparison, a trend chart, a seasonal chart, and a table that compares the four cities.</p></article><article><h3>What will be most challenging to design, and why?</h3><p>Our biggest design challenge will be extending the interactive approach of the opening throughout the project. We want readers’ choices to guide when and how charts and explanations appear. The transitions need to help readers understand why each new view matters and how it connects to what they just explored. We also need to give readers room to explore while keeping the main story easy to follow.</p></article></div></details>

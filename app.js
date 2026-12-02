@@ -162,12 +162,10 @@ function bindControls(){
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
 }
-function setupMonthlyReveal() {
+function setupMonthlyComparison() {
  const range = [2081, 2100];
+ const scenario = 'ssp245';
  const formatAnnual = d3.format('+.3f');
- const exampleCities = ['London', 'New York'];
- const example = [projectionFor('London', 'ssp585'), projectionFor('New York', 'ssp126')];
- const exampleMonth = d3.greatest(d3.range(12), month => Math.abs(example[0].months[month] - example[1].months[month]));
  const color = d3.scaleLinear()
   .domain([-1, 0, 2, 4, 6, 8])
   .range(['#f3f6fc', '#e9effa', '#c3d3ef', '#8aa7df', '#526fb1', '#293c78'])
@@ -175,12 +173,11 @@ function setupMonthlyReveal() {
  const chart = d3.select('#match-chart');
  const toggle = d3.select('#match-toggle');
  const result = d3.select('#match-result');
- const cityToggle = document.getElementById('custom-comparison-toggle');
- const cityControls = document.getElementById('custom-comparison-controls');
+ const legend = d3.select('#match .year-legend');
  const cityChoices = ['comparison-city-a', 'comparison-city-b'].map(id => document.getElementById(id));
- let projections = example;
- let showMonths = false;
- let selectedMonth = exampleMonth;
+ let projections = [];
+ let showMonths = true;
+ let selectedMonth;
 
  const strips = chart.selectAll('.year-strip').data([0, 1]).join('div').attr('class', 'year-strip');
  const captions = strips.append('div').attr('class', 'year-caption');
@@ -199,7 +196,7 @@ function setupMonthlyReveal() {
 
  const gaps = d3.select('.year-gaps');
 
- function projectionFor(location, scenario) {
+ function projectionFor(location) {
   return {
    label: `${location} · ${names[scenario]}`,
    annual: periodAnnual(location, scenario, range),
@@ -227,7 +224,7 @@ function setupMonthlyReveal() {
  function updateView() {
   chart.classed('is-monthly', showMonths);
   gaps.property('hidden', !showMonths);
-  toggle.text(showMonths ? 'Show the annual average' : 'Reveal the months');
+  toggle.text(showMonths ? 'Show the annual average' : 'Show the months');
   monthPicker.property('hidden', !showMonths);
   updateSelection();
  }
@@ -248,37 +245,39 @@ function setupMonthlyReveal() {
  function updateCityChoices() {
   const cities = cityChoices.map(select => select.value);
   cityChoices.forEach((select, index) => {
-   for (const option of select.options) option.disabled = option.value === cities[1 - index];
+   for (const option of select.options) option.disabled = Boolean(option.value) && option.value === cities[1 - index];
   });
-  projections = cities.map(city => projectionFor(city, 'ssp245'));
+  const hasPair = cities.every(Boolean) && cities[0] !== cities[1];
+  chart.property('hidden', !hasPair);
+  legend.property('hidden', !hasPair);
+  toggle.property('hidden', !hasPair).property('disabled', !hasPair);
+  if (!hasPair) {
+   projections = [];
+   gaps.property('hidden', true);
+   result.text('Choose two different cities to compare their warming.');
+   return;
+  }
+  const firstComparison = projections.length === 0;
+  projections = cities.map(projectionFor);
+  if (firstComparison) {
+   const [first, second] = projections;
+   selectedMonth = d3.greatest(d3.range(12), month => Math.abs(first.months[month] - second.months[month]));
+   showMonths = true;
+  }
   renderProjections();
  }
 
- cityChoices.forEach((select, index) => {
+ cityChoices.forEach(select => {
   for (const city of locations) select.add(new Option(city, city));
-  select.value = exampleCities[index];
+  select.value = '';
+  select.disabled = false;
   select.addEventListener('change', updateCityChoices);
  });
- cityToggle.disabled = false;
- cityToggle.addEventListener('click', () => {
-  const custom = cityControls.hidden;
-  cityControls.hidden = !custom;
-  cityToggle.setAttribute('aria-expanded', String(custom));
-  cityToggle.textContent = custom ? 'Back to the original example' : 'Compare two cities';
-  if (custom) {
-   updateCityChoices();
-  } else {
-   projections = example;
-   selectedMonth = exampleMonth;
-   renderProjections();
-  }
- });
- toggle.property('disabled', false).on('click', () => {
+ toggle.on('click', () => {
   showMonths = !showMonths;
   updateView();
  });
- chart.property('hidden', false);
- renderProjections();
+ updateCityChoices();
 }
 
 async function init(){
@@ -292,7 +291,7 @@ async function init(){
   monthlyIndex=d3.group(monthly.filter(d=>scenarios.includes(d.scenario)),d=>d.location,d=>d.scenario,d=>d.month);
   baseline=d3.rollup(monthly.filter(d=>d.scenario==='historical'&&d.year>=1985&&d.year<=2014),rows=>d3.mean(rows,d=>d.temperature_c),d=>d.location,d=>d.month);
   for(const location of locations)for(const s of scenarios)if(localAnnual(location,s).length!==86)throw new Error(`Incomplete annual series: ${location}/${s}`);
-  bindControls();renderTrend();renderLinked();setupMonthlyReveal();
+  bindControls();renderTrend();renderLinked();setupMonthlyComparison();
   compactChart.addEventListener('change', () => {
    W = compactChart.matches ? 510 : 960;
    renderTrend();

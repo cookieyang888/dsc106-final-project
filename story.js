@@ -2,8 +2,8 @@
 function setupStory() {
  const chapters = {
   match: {
-   title: 'How much can an annual average hide?',
-   intro: 'Two projections can have nearly identical annual averages. Open up the year to compare the same month at both places.',
+   title: 'How does warming compare month by month?',
+   intro: 'See how the gap in projected warming changes through the year.',
    next: ['explore', 'Follow the warming over time']
   },
   explore: {

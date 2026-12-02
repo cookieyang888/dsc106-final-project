@@ -107,7 +107,7 @@ async function setupGlobeFlight() {
   if (stage === 0) {
    kicker.textContent = 'A warming world';
    title.innerHTML = 'Beyond the <em>yearly average.</em>';
-   description.textContent = 'London and New York can land within 0.02 °C of each other in projected annual warming. How far apart can they get in a single month?';
+   description.textContent = 'Explore how warming changes over time and across seasons near four cities. How much can an annual average hide?';
   } else {
    const value = periodAnnual(selectedCity, londonCase, range);
    kicker.textContent = '2081–2100 · SSP5-8.5';
