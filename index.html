@@ -46,7 +46,15 @@
 <p id="status" class="status" role="status" aria-live="polite">Loading climate data…</p>
 <div class="period-controls"><div><strong>Choose a period</strong><p>Use the presets or enter years. The trend chart also supports dragging to select a range.</p></div><form id="year-form"><label for="start">From<input id="start" type="number" min="2015" max="2099" value="2081" required></label><label for="end">To<input id="end" type="number" min="2016" max="2100" value="2100" required></label><button type="submit">Apply years</button></form><div class="presets" aria-label="Suggested periods"><button type="button" data-range="2021,2040">Near term</button><button type="button" data-range="2041,2060">Mid-century</button><button type="button" data-range="2081,2100" aria-pressed="true">Late century</button></div></div><p id="year-error" class="error" role="alert" hidden></p>    </div>
     <section id="match" class="year-card" aria-labelledby="match-title">
-      <div class="year-heading"><h3 id="match-title">Open up the annual average</h3><p>2081–2100 compared with 1985–2014</p></div>
+      <div class="year-heading">
+        <div><h3 id="match-title">Open up the annual average</h3><p>2081–2100 compared with 1985–2014</p></div>
+        <button id="custom-comparison-toggle" type="button" aria-expanded="false" aria-controls="custom-comparison-controls" disabled>Compare two cities</button>
+      </div>
+      <div id="custom-comparison-controls" class="city-pair-controls" role="group" aria-label="Cities to compare" aria-describedby="custom-comparison-pathway" hidden>
+        <p id="custom-comparison-pathway">Both cities use SSP2-4.5 (intermediate emissions).</p>
+        <label class="control-label" for="comparison-city-a">First city<select id="comparison-city-a"></select></label>
+        <label class="control-label" for="comparison-city-b">Second city<select id="comparison-city-b"></select></label>
+      </div>
       <div id="match-chart" class="year-chart" hidden></div>
       <div class="year-legend" aria-hidden="true"><span>−1 °C</span><span class="year-ramp"></span><span>+8 °C</span></div>
       <div class="year-gaps" aria-hidden="true" hidden>

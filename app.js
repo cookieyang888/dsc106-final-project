@@ -165,16 +165,9 @@ function bindControls(){
 function setupMonthlyReveal() {
  const range = [2081, 2100];
  const formatAnnual = d3.format('+.3f');
- const projections = [
-  {location: 'London', scenario: 'ssp585'},
-  {location: 'New York', scenario: 'ssp126'}
- ].map(({location, scenario}) => ({
-  label: `${location} · ${names[scenario]}`,
-  annual: periodAnnual(location, scenario, range),
-  months: seasonalData(location, range).filter(d => d.scenario === scenario).map(d => d.value)
- }));
- const [london, newYork] = projections;
- const annualGap = Math.abs(london.annual - newYork.annual).toFixed(2);
+ const exampleCities = ['London', 'New York'];
+ const example = [projectionFor('London', 'ssp585'), projectionFor('New York', 'ssp126')];
+ const exampleMonth = d3.greatest(d3.range(12), month => Math.abs(example[0].months[month] - example[1].months[month]));
  const color = d3.scaleLinear()
   .domain([-1, 0, 2, 4, 6, 8])
   .range(['#f3f6fc', '#e9effa', '#c3d3ef', '#8aa7df', '#526fb1', '#293c78'])
@@ -182,23 +175,23 @@ function setupMonthlyReveal() {
  const chart = d3.select('#match-chart');
  const toggle = d3.select('#match-toggle');
  const result = d3.select('#match-result');
+ const cityToggle = document.getElementById('custom-comparison-toggle');
+ const cityControls = document.getElementById('custom-comparison-controls');
+ const cityChoices = ['comparison-city-a', 'comparison-city-b'].map(id => document.getElementById(id));
+ let projections = example;
  let showMonths = false;
- let selectedMonth = d3.greatest(d3.range(12), month => Math.abs(london.months[month] - newYork.months[month]));
+ let selectedMonth = exampleMonth;
 
- const strips = chart.selectAll('.year-strip').data(projections).join('div').attr('class', 'year-strip');
+ const strips = chart.selectAll('.year-strip').data([0, 1]).join('div').attr('class', 'year-strip');
  const captions = strips.append('div').attr('class', 'year-caption');
- captions.append('span').text(projection => projection.label);
- captions.append('strong').text(projection => `${formatAnnual(projection.annual)} °C annual`);
- const tracks = strips.append('div').attr('class', 'year-track').attr('aria-hidden', 'true')
-  .style('--annual', projection => color(projection.annual));
- const cells = tracks.selectAll('span').data(projection => projection.months).join('span')
-  .style('--month', value => color(value));
+ captions.append('span');
+ captions.append('strong');
+ const tracks = strips.append('div').attr('class', 'year-track').attr('aria-hidden', 'true');
+ const cells = tracks.selectAll('span').data(d3.range(12)).join('span');
  const monthPicker = chart.append('div').attr('class', 'year-months')
   .attr('role', 'group').attr('aria-label', 'Inspect monthly warming');
  const monthButtons = monthPicker.selectAll('button').data(monthNames).join('button')
   .attr('type', 'button').html(month => `<span aria-hidden="true">${month.slice(0, 3)}</span>`)
-  .attr('aria-label', (name, month) =>
-   `${name}: ${london.label} ${fmt(london.months[month])} °C, ${newYork.label} ${fmt(newYork.months[month])} °C`)
   .on('click', (_, month) => {
    selectedMonth = monthNames.indexOf(month);
    updateSelection();
@@ -206,15 +199,26 @@ function setupMonthlyReveal() {
 
  const gaps = d3.select('.year-gaps');
 
+ function projectionFor(location, scenario) {
+  return {
+   label: `${location} · ${names[scenario]}`,
+   annual: periodAnnual(location, scenario, range),
+   months: seasonalData(location, range).filter(d => d.scenario === scenario).map(d => d.value)
+  };
+ }
+
  function updateSelection() {
-  cells.classed('selected', (_, index) => index === selectedMonth);
+  const [first, second] = projections;
+  const annualGap = Math.abs(first.annual - second.annual).toFixed(2);
+  cells.classed('selected', month => month === selectedMonth);
   monthButtons.attr('aria-pressed', (_, index) => String(index === selectedMonth));
   if (showMonths) {
-   const a = london.months[selectedMonth], b = newYork.months[selectedMonth];
+   const a = first.months[selectedMonth], b = second.months[selectedMonth];
+   const monthGap = Math.abs(a - b).toFixed(2);
    gaps.select('#annual-gap').text(`${annualGap} °C`);
    gaps.select('#month-gap-label').text(`${monthNames[selectedMonth]} gap`);
-   gaps.select('#month-gap').text(`${Math.abs(a - b).toFixed(2)} °C`);
-   result.text(`${monthNames[selectedMonth]}: ${london.label} ${fmt(a)} °C, ${newYork.label} ${fmt(b)} °C. That’s a ${Math.abs(a - b).toFixed(2)} °C gap.`);
+   gaps.select('#month-gap').text(`${monthGap} °C`);
+   result.text(`${monthNames[selectedMonth]}: ${first.label} ${fmt(a)} °C, ${second.label} ${fmt(b)} °C. That’s a ${monthGap} °C gap.`);
   } else {
    result.text(`Their annual averages are about ${annualGap} °C apart.`);
   }
@@ -228,12 +232,53 @@ function setupMonthlyReveal() {
   updateSelection();
  }
 
+ function renderProjections() {
+  captions.select('span').text(index => projections[index].label);
+  captions.select('strong').text(index => `${formatAnnual(projections[index].annual)} °C annual`);
+  tracks.each(function(index) {
+   const {annual, months} = projections[index];
+   d3.select(this).style('--annual', color(annual))
+    .selectAll('span').style('--month', month => color(months[month]));
+  });
+  monthButtons.attr('aria-label', (name, month) => `${name}: ${projections
+   .map(projection => `${projection.label} ${fmt(projection.months[month])} °C`).join(', ')}`);
+  updateView();
+ }
+
+ function updateCityChoices() {
+  const cities = cityChoices.map(select => select.value);
+  cityChoices.forEach((select, index) => {
+   for (const option of select.options) option.disabled = option.value === cities[1 - index];
+  });
+  projections = cities.map(city => projectionFor(city, 'ssp245'));
+  renderProjections();
+ }
+
+ cityChoices.forEach((select, index) => {
+  for (const city of locations) select.add(new Option(city, city));
+  select.value = exampleCities[index];
+  select.addEventListener('change', updateCityChoices);
+ });
+ cityToggle.disabled = false;
+ cityToggle.addEventListener('click', () => {
+  const custom = cityControls.hidden;
+  cityControls.hidden = !custom;
+  cityToggle.setAttribute('aria-expanded', String(custom));
+  cityToggle.textContent = custom ? 'Back to the original example' : 'Compare two cities';
+  if (custom) {
+   updateCityChoices();
+  } else {
+   projections = example;
+   selectedMonth = exampleMonth;
+   renderProjections();
+  }
+ });
  toggle.property('disabled', false).on('click', () => {
   showMonths = !showMonths;
   updateView();
  });
  chart.property('hidden', false);
- updateView();
+ renderProjections();
 }
 
 async function init(){
