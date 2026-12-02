@@ -19,8 +19,8 @@ Open http://localhost:8000. Opening `index.html` directly with `file://` will no
 ## Interactions
 
 - Drag or use the arrow keys to rotate the globe. Scroll over it or use plus and minus to zoom. Choose a city and open its warming story.
-- Follow the London–New York story to compare annual averages and reveal differences month by month. Choose any two distinct city and pathway combinations, or let the closest-match option find another city with similar annual warming.
-- The trend, seasonal, and city comparison views share the selected location, pathways, and years. Set the range with the year form, presets, or by dragging the trend chart.
+- In Monthly reveal, open up the annual averages for London under SSP5-8.5 and New York under SSP1-2.6. Select any month to inspect how far apart the projections are.
+- In Warming over time, the colored table below the trend compares all four cities for the selected years. The trend, table, and seasonal chart share the location, pathways, and years. Set the range with the year form, presets, or by dragging the trend chart.
 - Open the monthly data table in Data & methods, or download the annual and monthly CSVs.
 
 ## Data and calculations

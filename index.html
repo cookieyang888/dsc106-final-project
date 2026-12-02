@@ -37,7 +37,6 @@
         <a href="#match" data-story-target="match" aria-current="step">Monthly reveal</a>
         <a href="#explore" data-story-target="explore">Warming over time</a>
         <a href="#seasonal" data-story-target="seasonal">Seasonal patterns</a>
-        <a href="#compare" data-story-target="compare">City comparison</a>
       </nav>
     </div>
   </header>
@@ -47,13 +46,7 @@
 <p id="status" class="status" role="status" aria-live="polite">Loading climate data…</p>
 <div class="period-controls"><div><strong>Choose a period</strong><p>Use the presets or enter years. The trend chart also supports dragging to select a range.</p></div><form id="year-form"><label for="start">From<input id="start" type="number" min="2015" max="2099" value="2081" required></label><label for="end">To<input id="end" type="number" min="2016" max="2100" value="2100" required></label><button type="submit">Apply years</button></form><div class="presets" aria-label="Suggested periods"><button type="button" data-range="2021,2040">Near term</button><button type="button" data-range="2041,2060">Mid-century</button><button type="button" data-range="2081,2100" aria-pressed="true">Late century</button></div></div><p id="year-error" class="error" role="alert" hidden></p>    </div>
     <section id="match" class="year-card" aria-labelledby="match-title">
-      <div class="year-heading">
-        <div><h3 id="match-title">Open up the annual average</h3><p>2081–2100 compared with 1985–2014</p></div>
-        <div class="pair-controls">
-          <label for="match-case" class="year-case">Projection A<select id="match-case" disabled></select></label>
-          <label for="match-other" class="year-case">Projection B<select id="match-other" disabled></select></label>
-        </div>
-      </div>
+      <div class="year-heading"><h3 id="match-title">Open up the annual average</h3><p>2081–2100 compared with 1985–2014</p></div>
       <div id="match-chart" class="year-chart" hidden></div>
       <div class="year-legend" aria-hidden="true"><span>−1 °C</span><span class="year-ramp"></span><span>+8 °C</span></div>
       <div class="year-gaps" aria-hidden="true" hidden>
@@ -62,10 +55,19 @@
         <div><span id="month-gap-label"></span><strong id="month-gap"></strong></div>
       </div>
       <div class="year-action"><button id="match-toggle" type="button" aria-controls="match-chart" disabled>Reveal the months</button><p id="match-result" role="status">Loading temperature projections…</p></div>
-      <p class="year-footnote">Choose any two city and pathway combinations. The automatic match finds the closest annual average at another city. Select a month to compare that same calendar month under both projections.</p>
-    </section><section id="explore" class="chart-section" aria-labelledby="trend-heading"><div class="chart-heading"><div><h3 id="trend-heading">A year is noisy. A trend tells more.</h3><p>Temperature change near <strong class="place">San Diego</strong>, relative to 1985–2014.</p></div><fieldset class="segmented"><legend class="sr-only">Trend display</legend><label><input type="radio" name="view" value="smooth" checked><span>20-year average</span></label><label><input type="radio" name="view" value="annual"><span>Annual values</span></label></fieldset></div>
-<div class="chart-overflow"><div id="trend" class="chart-host"></div></div><p id="trend-note" class="chart-note"></p>
-<p id="trend-insight" class="insight"></p></section><section id="seasonal" class="chart-section seasonal" aria-labelledby="season-heading"><div class="chart-heading"><div><p class="eyebrow">INSIDE THE YEAR</p><h3 id="season-heading">Which months warm the most?</h3><p>Average change for each calendar month near <strong class="place">San Diego</strong>.</p></div><span class="period-badge" id="season-period">2081–2100</span></div><div class="chart-overflow"><div id="season" class="chart-host"></div></div><p id="season-insight" class="insight"></p><p class="chart-note">Each month is compared with its own 1985–2014 average. Tap, hover, or focus a point for exact values. These are changes in temperature, not absolute monthly temperatures.</p></section><section id="compare" class="chart-section comparisons" aria-labelledby="compare-heading"><div class="chart-heading"><div><p class="eyebrow">A DIFFERENT PLACE, A DIFFERENT FUTURE</p><h3 id="compare-heading">The same pathway can bring different warming.</h3><p>Average annual temperature change during <strong id="compare-period">2081–2100</strong>. Select a location to make it the focus across the explorer.</p></div></div><div class="comparison-wrap"><table id="comparison-table"><caption class="sr-only">Temperature change by location and emissions pathway for the selected period</caption><thead><tr><th scope="col">Location</th><th scope="col" data-scenario="ssp126"><span class="swatch low"></span>SSP1-2.6</th><th scope="col" data-scenario="ssp245"><span class="swatch mid"></span>SSP2-4.5</th><th scope="col" data-scenario="ssp585"><span class="swatch high"></span>SSP5-8.5</th></tr></thead><tbody></tbody></table></div><p id="compare-insight" class="insight"></p><p class="chart-note">A shared color scale encodes temperature change; printed values make precise comparisons possible. Inactive pathways are muted. Colors in this table encode magnitude, while line colors in the trend and seasonal charts identify pathways.</p></section>
+      <p class="year-footnote">Once the months are visible, select any month to see the difference between the two projections.</p>
+    </section>
+    <section id="explore" class="chart-section" aria-labelledby="trend-heading">
+      <div class="chart-heading"><div><h3 id="trend-heading">A year is noisy. A trend tells more.</h3><p>Temperature change near <strong class="place">San Diego</strong>, relative to 1985–2014.</p></div><fieldset class="segmented"><legend class="sr-only">Trend display</legend><label><input type="radio" name="view" value="smooth" checked><span>20-year average</span></label><label><input type="radio" name="view" value="annual"><span>Annual values</span></label></fieldset></div>
+      <div class="chart-overflow"><div id="trend" class="chart-host"></div></div><p id="trend-note" class="chart-note"></p>
+      <p id="trend-insight" class="insight"></p>
+      <section id="compare" class="comparisons" aria-labelledby="compare-heading">
+        <div class="chart-heading"><div><h3 id="compare-heading">Compare warming across the four cities</h3><p>Average annual temperature change during <strong id="compare-period">2081–2100</strong>. Select a city to show its trend above.</p></div></div>
+        <div class="comparison-wrap"><table id="comparison-table"><caption class="sr-only">Temperature change by location and emissions pathway for the selected period</caption><thead><tr><th scope="col">Location</th><th scope="col" data-scenario="ssp126"><span class="swatch low"></span>SSP1-2.6</th><th scope="col" data-scenario="ssp245"><span class="swatch mid"></span>SSP2-4.5</th><th scope="col" data-scenario="ssp585"><span class="swatch high"></span>SSP5-8.5</th></tr></thead><tbody></tbody></table></div>
+        <p id="compare-insight" class="insight"></p><p class="chart-note">Darker blue means more warming. Unselected pathways are muted.</p>
+      </section>
+    </section>
+    <section id="seasonal" class="chart-section seasonal" aria-labelledby="season-heading"><div class="chart-heading"><div><p class="eyebrow">INSIDE THE YEAR</p><h3 id="season-heading">Which months warm the most?</h3><p>Average change for each calendar month near <strong class="place">San Diego</strong>.</p></div><span class="period-badge" id="season-period">2081–2100</span></div><div class="chart-overflow"><div id="season" class="chart-host"></div></div><p id="season-insight" class="insight"></p><p class="chart-note">Each month is compared with its own 1985–2014 average. Tap, hover, or focus a point for exact values. These are changes in temperature, not absolute monthly temperatures.</p></section>
     <div class="story-actions"><a id="story-next" href="#explore" data-story-target="explore">Follow the warming over time</a></div>
   </div>
 </section>

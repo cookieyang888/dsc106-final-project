@@ -24,11 +24,8 @@
   border-bottom: 1px solid var(--line);
   padding: 25px 0;
 }
-.year-heading { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-.year-heading h2 { font-size: 1.55rem; }
 .year-heading p, .year-footnote { color: var(--muted); font-size: .875rem; line-height: 1.55; }
 .year-heading p { margin: 7px 0 0; }
-.year-case { display: grid; gap: 6px; font-size: .875rem; }
 .year-chart { margin-top: 22px; }
 .year-strip + .year-strip { margin-top: 17px; }
 .year-caption { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 8px; font-size: .875rem; }
@@ -220,11 +217,10 @@
 .evidence-paper > section { animation: enter-story .32s ease-out; }
 @keyframes enter-story { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 .evidence-paper .chart-section { padding: 0 0 26px; }
+.evidence-paper .comparisons { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 24px; }
 #shared-controls .period-controls { margin: 12px 0 24px; }
 #shared-controls .status { margin-bottom: 0; }
 .evidence-paper .year-card { border-top: 0; padding-top: 0; }
-.pair-controls { display: flex; gap: 12px; flex-wrap: wrap; }
-.pair-controls select { width: 100%; }
 .year-gaps { gap: clamp(26px, 6vw, 65px); }
 .story-actions { margin-block: 20px 26px; }
 .story-actions a {
@@ -242,8 +238,6 @@
 #progress { margin: 0; padding: 20px 0; }
 @media (max-width: 650px) {
   .evidence-banner .eyebrow { margin-top: 0; }
-  .pair-controls { width: 100%; }
-  .pair-controls > label { flex: 1 1 175px; }
   .evidence-paper .chart-host { min-width: 0; }
   .flight-actions a { padding: 7px 9px; font-size: .8rem; }
 }

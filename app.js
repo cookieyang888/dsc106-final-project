@@ -162,49 +162,43 @@ function bindControls(){
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
 }
-function setupWarmingMatch() {
+function setupMonthlyReveal() {
  const range = [2081, 2100];
  const formatAnnual = d3.format('+.3f');
- const cases = locations.flatMap(location => {
-  const monthlyValues = seasonalData(location, range);
-  return scenarios.map(scenario => ({
-   location,
-   scenario,
-   label: `${location} · ${names[scenario]}`,
-   annual: periodAnnual(location, scenario, range),
-   months: monthlyValues.filter(d => d.scenario === scenario).map(d => d.value)
-  }));
- });
+ const projections = [
+  {location: 'London', scenario: 'ssp585'},
+  {location: 'New York', scenario: 'ssp126'}
+ ].map(({location, scenario}) => ({
+  label: `${location} · ${names[scenario]}`,
+  annual: periodAnnual(location, scenario, range),
+  months: seasonalData(location, range).filter(d => d.scenario === scenario).map(d => d.value)
+ }));
+ const [london, newYork] = projections;
+ const annualGap = Math.abs(london.annual - newYork.annual).toFixed(2);
  const color = d3.scaleLinear()
   .domain([-1, 0, 2, 4, 6, 8])
   .range(['#f3f6fc', '#e9effa', '#c3d3ef', '#8aa7df', '#526fb1', '#293c78'])
   .clamp(true);
  const chart = d3.select('#match-chart');
- const caseSelect = d3.select('#match-case');
- const otherSelect = d3.select('#match-other');
- const london = cases.findIndex(d => d.location === 'London' && d.scenario === 'ssp585');
  const toggle = d3.select('#match-toggle');
  const result = d3.select('#match-result');
  let showMonths = false;
- let first, match, selectedMonth;
+ let selectedMonth = d3.greatest(d3.range(12), month => Math.abs(london.months[month] - newYork.months[month]));
 
- caseSelect.selectAll('option').data(cases).join('option')
-  .attr('value', (_, index) => index).text(d => d.label);
- caseSelect.property('value', london);
- otherSelect.append('option').attr('value', 'auto').text('Closest annual match (auto)');
- const otherOptions = otherSelect.selectAll('option.projection').data(cases).join('option')
-  .attr('class', 'projection').attr('value', (_, index) => index).text(d => d.label);
-
- const strips = chart.selectAll('.year-strip').data([0, 1]).join('div').attr('class', 'year-strip');
+ const strips = chart.selectAll('.year-strip').data(projections).join('div').attr('class', 'year-strip');
  const captions = strips.append('div').attr('class', 'year-caption');
- captions.append('span');
- captions.append('strong');
- const tracks = strips.append('div').attr('class', 'year-track').attr('aria-hidden', 'true');
- tracks.selectAll('span').data(d3.range(12)).join('span');
+ captions.append('span').text(projection => projection.label);
+ captions.append('strong').text(projection => `${formatAnnual(projection.annual)} °C annual`);
+ const tracks = strips.append('div').attr('class', 'year-track').attr('aria-hidden', 'true')
+  .style('--annual', projection => color(projection.annual));
+ const cells = tracks.selectAll('span').data(projection => projection.months).join('span')
+  .style('--month', value => color(value));
  const monthPicker = chart.append('div').attr('class', 'year-months')
   .attr('role', 'group').attr('aria-label', 'Inspect monthly warming');
  const monthButtons = monthPicker.selectAll('button').data(monthNames).join('button')
   .attr('type', 'button').html(month => `<span aria-hidden="true">${month.slice(0, 3)}</span>`)
+  .attr('aria-label', (name, month) =>
+   `${name}: ${london.label} ${fmt(london.months[month])} °C, ${newYork.label} ${fmt(newYork.months[month])} °C`)
   .on('click', (_, month) => {
    selectedMonth = monthNames.indexOf(month);
    updateSelection();
@@ -213,16 +207,16 @@ function setupWarmingMatch() {
  const gaps = d3.select('.year-gaps');
 
  function updateSelection() {
-  tracks.selectAll('span').classed('selected', month => month === selectedMonth);
+  cells.classed('selected', (_, index) => index === selectedMonth);
   monthButtons.attr('aria-pressed', (_, index) => String(index === selectedMonth));
   if (showMonths) {
-   const a = first.months[selectedMonth], b = match.months[selectedMonth];
-   gaps.select('#annual-gap').text(`${Math.abs(first.annual - match.annual).toFixed(2)} °C`);
+   const a = london.months[selectedMonth], b = newYork.months[selectedMonth];
+   gaps.select('#annual-gap').text(`${annualGap} °C`);
    gaps.select('#month-gap-label').text(`${monthNames[selectedMonth]} gap`);
    gaps.select('#month-gap').text(`${Math.abs(a - b).toFixed(2)} °C`);
-   result.text(`${monthNames[selectedMonth]}: ${first.label} ${fmt(a)} °C, ${match.label} ${fmt(b)} °C. That’s a ${Math.abs(a - b).toFixed(2)} °C gap.`);
+   result.text(`${monthNames[selectedMonth]}: ${london.label} ${fmt(a)} °C, ${newYork.label} ${fmt(b)} °C. That’s a ${Math.abs(a - b).toFixed(2)} °C gap.`);
   } else {
-   result.text(`Their annual averages are about ${Math.abs(first.annual - match.annual).toFixed(2)} °C apart.`);
+   result.text(`Their annual averages are about ${annualGap} °C apart.`);
   }
  }
 
@@ -234,41 +228,12 @@ function setupWarmingMatch() {
   updateSelection();
  }
 
- function updatePair() {
-  const primary = Number(caseSelect.property('value'));
-  first = cases[primary];
-  otherOptions.property('disabled', (_, index) => index === primary);
-  if (otherSelect.property('value') === String(primary)) otherSelect.property('value', 'auto');
-  const secondary = otherSelect.property('value');
-  match = secondary === 'auto'
-   ? d3.least(cases.filter(d => d.location !== first.location), d => Math.abs(d.annual - first.annual))
-   : cases[Number(secondary)];
-  selectedMonth = d3.greatest(d3.range(12), month => Math.abs(first.months[month] - match.months[month]));
-
-  captions.select('span').text(index => [first, match][index].label);
-  captions.select('strong').text(index => `${formatAnnual([first, match][index].annual)} °C annual`);
-  tracks.each(function(index) {
-   const row = [first, match][index];
-   d3.select(this).selectAll('span')
-    .style('--annual', color(row.annual))
-    .style('--month', month => color(row.months[month]));
-  });
-  monthButtons.attr('aria-label', (name, month) =>
-   `${name}: ${first.label} ${fmt(first.months[month])} °C, ${match.label} ${fmt(match.months[month])} °C`);
-  updateView();
- }
-
- caseSelect.property('disabled', false).on('change', () => {
-  updatePair();
-  selectLocation(first.location);
- });
- otherSelect.property('disabled', false).on('change', updatePair);
  toggle.property('disabled', false).on('click', () => {
   showMonths = !showMonths;
   updateView();
  });
  chart.property('hidden', false);
- updatePair();
+ updateView();
 }
 
 async function init(){
@@ -282,7 +247,7 @@ async function init(){
   monthlyIndex=d3.group(monthly.filter(d=>scenarios.includes(d.scenario)),d=>d.location,d=>d.scenario,d=>d.month);
   baseline=d3.rollup(monthly.filter(d=>d.scenario==='historical'&&d.year>=1985&&d.year<=2014),rows=>d3.mean(rows,d=>d.temperature_c),d=>d.location,d=>d.month);
   for(const location of locations)for(const s of scenarios)if(localAnnual(location,s).length!==86)throw new Error(`Incomplete annual series: ${location}/${s}`);
-  bindControls();renderTrend();renderLinked();setupWarmingMatch();
+  bindControls();renderTrend();renderLinked();setupMonthlyReveal();
   compactChart.addEventListener('change', () => {
    W = compactChart.matches ? 510 : 960;
    renderTrend();

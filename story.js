@@ -8,17 +8,12 @@ function setupStory() {
   },
   explore: {
    title: 'When do the pathways pull apart?',
-   intro: 'Year-to-year swings can hide the long-term pattern. Switch to the 20-year average, then select the years you want to explore.',
+   intro: 'Compare annual values with the 20-year average. Use the selected years to compare warming across all four cities below.',
    next: ['seasonal', 'Look inside the selected years']
   },
   seasonal: {
    title: 'Does every month warm by the same amount?',
    intro: 'Compare each month with its historical average. Change the selected years to see how the seasonal pattern develops.',
-   next: ['compare', 'Compare the same pathways across cities']
-  },
-  compare: {
-   title: 'How much does place change the outcome?',
-   intro: 'Compare the cities over the same years. Read down a column to compare places under one pathway, or across a row to see how the pathways differ at one place.',
    next: ['takeaway', 'See what the average leaves out']
   }
  };
@@ -33,12 +28,15 @@ function setupStory() {
 
  function updateLocation() {
   storyLocation.textContent = active === 'match'
-   ? '2081–2100 · compare two projections'
+   ? '2081–2100 · London and New York'
    : `${state.location} · ${period()}`;
  }
 
  function showChapter(id, moveFocus = false) {
-  active = Object.hasOwn(chapters, id) ? id : id === 'top' || id === '' ? 'top' : 'match';
+  const chapter = id === 'compare' ? 'explore' : id;
+  if (Object.hasOwn(chapters, chapter)) active = chapter;
+  else if (id === 'top' || id === '') active = 'top';
+  else if (!aboveStory.has(id) || active === 'top') active = 'match';
   const isGlobe = active === 'top';
   globeSection.hidden = !isGlobe;
   evidence.hidden = isGlobe;
@@ -60,9 +58,9 @@ function setupStory() {
    }
    updateLocation();
   }
-  if (aboveStory.has(id)) {
+  if (id === 'compare' || aboveStory.has(id)) {
    document.getElementById(id).scrollIntoView({block: 'start'});
-   if (moveFocus) document.getElementById(id).querySelector('h2, summary')?.focus({preventScroll: true});
+   if (moveFocus) document.getElementById(id).querySelector('h2, h3, summary')?.focus({preventScroll: true});
   } else {
    window.scrollTo({top: 0, behavior: 'instant'});
    if (moveFocus) (isGlobe ? document.getElementById('flight-title') : title).focus({preventScroll: true});
