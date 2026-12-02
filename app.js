@@ -4,10 +4,18 @@ const colors={ssp126:'#087d79',ssp245:'#a66a05',ssp585:'#c34442'};
 const names={ssp126:'SSP1-2.6',ssp245:'SSP2-4.5',ssp585:'SSP5-8.5'};
 const scenarios=Object.keys(names),locations=['San Diego','New York','London','New Delhi'];
 const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const state={location:'San Diego',scenarios:[...scenarios],range:[2081,2100],view:'smooth'};
-const W=960,H=340,M={top:28,right:25,bottom:48,left:61};
-let annual=[],monthly=[],baseline,annualByLocation,monthlyIndex,brush,brushG,trendX,trendSvg;
-const tip=d3.select('#tooltip'),fmt=d3.format('+.2f'),fmtOne=d3.format('+.1f');
+const state={location:'London',scenarios:[...scenarios],range:[2081,2100],view:'smooth'};
+const compactChart = matchMedia('(max-width: 650px)');
+let W = compactChart.matches ? 510 : 960;
+const H=340,M={top:28,right:25,bottom:48,left:61};
+let annual=[],monthly=[],baseline,annualByLocation,monthlyIndex,brush,brushG,trendX;
+const tip=d3.select('#tooltip');
+function formatChange(value, digits) {
+ return Math.abs(value) < .5 * 10 ** -digits
+  ? (0).toFixed(digits) : d3.format(`+.${digits}f`)(value);
+}
+const fmt = value => formatChange(value, 2);
+const fmtOne = value => formatChange(value, 1);
 function hideTip(){tip.attr('hidden',true)}
 function showTip(event,html){
  tip.html(html).attr('hidden',null);
@@ -46,8 +54,13 @@ function renderTrend(){
  // Keep the same scale when pathways or the smoothing mode change.
  const all=scenarios.flatMap(s=>localAnnual(state.location,s));
  const extent=d3.extent(all,d=>d.anomaly_c);
+ const low = state.scenarios[0], high = state.scenarios.at(-1);
+ const average = scenario => periodAnnual(state.location, scenario, [2081, 2100]);
+ const delta = average(high) - average(low);
+ document.getElementById('trend-insight').textContent = low === high
+  ? `Near ${state.location}, ${names[high]} averages ${fmt(average(high))} °C of warming in 2081–2100 relative to 1985–2014.`
+  : `By 2081–2100, the projected warming near ${state.location} is ${fmt(average(low))} °C under ${names[low]} and ${fmt(average(high))} °C under ${names[high]}. That’s a ${Math.abs(delta).toFixed(2)} °C gap between the selected pathways.`;
  const{svg,y}=skeleton('#trend',trendX,[Math.min(-1,extent[0]),Math.max(1,extent[1])],[2020,2040,2060,2080,2100],`Temperature change near ${state.location}`,`Three pathways from 2015 to 2100. ${state.view==='smooth'?'Thick lines are trailing 20-year averages; faint lines show annual values.':'Lines show annual values.'} Drag to select years, or use the year form beneath the chart.`);
- trendSvg=svg;
  for(const s of state.scenarios){
   const rows=localAnnual(state.location,s);
   if(state.view==='smooth')svg.append('path').datum(rows).attr('class','raw-series').attr('stroke',colors[s]).attr('d',line(trendX,y,'anomaly_c'));
@@ -72,17 +85,17 @@ function renderTrend(){
   for(const s of state.scenarios){const row=localAnnual(state.location,s).find(d=>d.year===year),value=row[state.view==='smooth'?'rolling_20yr_anomaly_c':'anomaly_c'];html+=`<br>${names[s]}: ${Number.isFinite(value)?fmt(value)+' °C':'20-year window not yet complete'}`;}
   showTip(event,html);
  }).on('pointerleave',()=>{focus.attr('visibility','hidden');hideTip();});
- d3.select('#trend-note').text(state.view==='smooth'?'Thick patterned lines: 20-year trailing averages. Faint lines: individual years. Each average is labeled by the last year of its window; the first full future window ends in 2034.':'Patterned lines show individual annual anomalies. The year selector updates the monthly view and location comparison below; it does not crop this full timeline.');
+ d3.select('#trend-note').text(state.view==='smooth'?'Thick patterned lines: 20-year trailing averages. Faint lines: individual years. Each average is labeled by the last year of its window; the first full future window ends in 2034.':'Patterned lines show individual annual anomalies. The year selector updates the seasonal and city comparison views; it does not crop this full timeline.');
 }
 function renderSeason(data){
  const filtered=data.filter(d=>state.scenarios.includes(d.scenario));
  const x=d3.scaleLinear().domain([1,12]).range([M.left,W-M.right]);
  // Scale covers all three pathways at this location and period, even when some are hidden.
  const ext=d3.extent(data,d=>d.value);
- const{svg,y}=skeleton('#season',x,[Math.min(0,ext[0]),Math.max(1,ext[1])],d3.range(1,13),`Monthly warming near ${state.location}, ${period()}`,`Each calendar month's mean for ${period()} minus that same month's mean in 1985–2014. All values are in degrees Celsius. The complete numeric table is in Data and methods.`);
+ const{svg,y}=skeleton('#season',x,[Math.min(0,ext[0]),Math.max(1,ext[1])],(compactChart.matches ? [1,3,5,7,9,11,12] : d3.range(1,13)),`Monthly warming near ${state.location}, ${period()}`,`Each calendar month's mean for ${period()} minus that same month's mean in 1985–2014. All values are in degrees Celsius. The complete numeric table is in Data and methods.`);
  for(const s of state.scenarios){svg.append('path').datum(filtered.filter(d=>d.scenario===s)).attr('class','series').attr('stroke',colors[s]).attr('stroke-dasharray',s==='ssp245'?'8 4':s==='ssp126'?'2 5':null).attr('d',d3.line().x(d=>x(d.month)).y(d=>y(d.value)));}
  const html=d=>`<strong>${state.location} · ${monthNames[d.month-1]}</strong><br>${names[d.scenario]} · ${period()}<br>${fmt(d.value)} °C vs this month's baseline`;
- svg.selectAll('circle').data(filtered).join('circle').attr('cx',d=>x(d.month)).attr('cy',d=>y(d.value)).attr('r',4.5).attr('fill',d=>colors[d.scenario]).attr('stroke','white').attr('stroke-width',1.5).attr('tabindex',0).attr('role','img').attr('aria-label',d=>`${monthNames[d.month-1]}, ${names[d.scenario]}, ${fmt(d.value)} degrees Celsius relative to 1985–2014`).on('pointerenter',function(e,d){showTip(e,html(d));}).on('pointerleave',hideTip).on('focus',function(e,d){showTip(e,html(d));}).on('blur',hideTip);
+ svg.selectAll('circle').data(filtered).join('circle').attr('cx',d=>x(d.month)).attr('cy',d=>y(d.value)).attr('r',4.5).attr('fill',d=>colors[d.scenario]).attr('stroke','white').attr('stroke-width',1.5).attr('tabindex',0).attr('role','img').attr('aria-label',d=>`${monthNames[d.month-1]}, ${names[d.scenario]}, ${fmt(d.value)} degrees Celsius relative to 1985–2014`).on('pointerenter',function(e,d){showTip(e,html(d));}).on('pointerleave',hideTip).on('click',function(e,d){showTip(e,html(d));}).on('focus',function(e,d){showTip(e,html(d));}).on('blur',hideTip);
  const focus=svg.append('line').attr('class','crosshair').attr('y1',M.top).attr('y2',H-M.bottom).attr('visibility','hidden');
  // Hovering anywhere within the plot compares all active pathways for that month.
  svg.on('pointermove',event=>{
@@ -120,11 +133,12 @@ function renderTable(data){
 function renderLinked(){
  hideTip();const data=seasonalData();renderSeason(data);renderComparison();renderTable(data);
  document.querySelectorAll('.place').forEach(e=>e.textContent=state.location);
- ['selected-period','season-period','compare-period'].forEach(id=>document.getElementById(id).textContent=period());
+ ['season-period','compare-period'].forEach(id=>document.getElementById(id).textContent=period());
  document.getElementById('start').value=state.range[0];document.getElementById('end').value=state.range[1];
  document.getElementById('status').textContent=`${state.location} · ${period()} · ${state.range[1]-state.range[0]+1} years · ${state.scenarios.length} pathway${state.scenarios.length===1?'':'s'} selected. All changes are relative to 1985–2014.`;
  document.querySelectorAll('[data-range]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.range===state.range.join(','))));
  document.getElementById('year-error').hidden=true;
+ document.dispatchEvent(new Event('climate-selection'));
 }
 function selectLocation(location){state.location=location;document.getElementById('location').value=location;hideTip();renderTrend();renderLinked();}
 function selectRange(a,b){state.range=[a,b];hideTip();brushG.call(brush.move,state.range.map(trendX));renderLinked();}
@@ -143,7 +157,7 @@ function bindControls(){
  });
  document.querySelectorAll('[data-range]').forEach(el=>el.addEventListener('click',()=>selectRange(...el.dataset.range.split(',').map(Number))));
  document.getElementById('reset').addEventListener('click',()=>{
-  Object.assign(state,{location:'San Diego',scenarios:[...scenarios],range:[2081,2100],view:'smooth'});
+  Object.assign(state,{location:'London',scenarios:[...scenarios],range:[2081,2100],view:'smooth'});
   document.getElementById('location').value=state.location;document.querySelectorAll('#scenarios input').forEach(e=>e.checked=true);document.querySelector('input[name=view][value=smooth]').checked=true;hideTip();renderTrend();renderLinked();
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
@@ -167,6 +181,8 @@ function setupWarmingMatch() {
   .clamp(true);
  const chart = d3.select('#match-chart');
  const caseSelect = d3.select('#match-case');
+ const otherSelect = d3.select('#match-other');
+ const london = cases.findIndex(d => d.location === 'London' && d.scenario === 'ssp585');
  const toggle = d3.select('#match-toggle');
  const result = d3.select('#match-result');
  let showMonths = false;
@@ -174,7 +190,10 @@ function setupWarmingMatch() {
 
  caseSelect.selectAll('option').data(cases).join('option')
   .attr('value', (_, index) => index).text(d => d.label);
- caseSelect.property('value', cases.findIndex(d => d.location === 'London' && d.scenario === 'ssp585'));
+ caseSelect.property('value', london);
+ otherSelect.append('option').attr('value', 'auto').text('Closest annual match (auto)');
+ const otherOptions = otherSelect.selectAll('option.projection').data(cases).join('option')
+  .attr('class', 'projection').attr('value', (_, index) => index).text(d => d.label);
 
  const strips = chart.selectAll('.year-strip').data([0, 1]).join('div').attr('class', 'year-strip');
  const captions = strips.append('div').attr('class', 'year-caption');
@@ -201,7 +220,7 @@ function setupWarmingMatch() {
    gaps.select('#annual-gap').text(`${Math.abs(first.annual - match.annual).toFixed(2)} °C`);
    gaps.select('#month-gap-label').text(`${monthNames[selectedMonth]} gap`);
    gaps.select('#month-gap').text(`${Math.abs(a - b).toFixed(2)} °C`);
-   result.text(`${monthNames[selectedMonth]}: ${first.location} ${fmt(a)} °C, ${match.location} ${fmt(b)} °C. That’s a ${Math.abs(a - b).toFixed(2)} °C gap.`);
+   result.text(`${monthNames[selectedMonth]}: ${first.label} ${fmt(a)} °C, ${match.label} ${fmt(b)} °C. That’s a ${Math.abs(a - b).toFixed(2)} °C gap.`);
   } else {
    result.text(`Their annual averages are about ${Math.abs(first.annual - match.annual).toFixed(2)} °C apart.`);
   }
@@ -216,8 +235,14 @@ function setupWarmingMatch() {
  }
 
  function updatePair() {
-  first = cases[Number(caseSelect.property('value'))];
-  match = d3.least(cases.filter(d => d.location !== first.location), d => Math.abs(d.annual - first.annual));
+  const primary = Number(caseSelect.property('value'));
+  first = cases[primary];
+  otherOptions.property('disabled', (_, index) => index === primary);
+  if (otherSelect.property('value') === String(primary)) otherSelect.property('value', 'auto');
+  const secondary = otherSelect.property('value');
+  match = secondary === 'auto'
+   ? d3.least(cases.filter(d => d.location !== first.location), d => Math.abs(d.annual - first.annual))
+   : cases[Number(secondary)];
   selectedMonth = d3.greatest(d3.range(12), month => Math.abs(first.months[month] - match.months[month]));
 
   captions.select('span').text(index => [first, match][index].label);
@@ -229,11 +254,22 @@ function setupWarmingMatch() {
     .style('--month', month => color(row.months[month]));
   });
   monthButtons.attr('aria-label', (name, month) =>
-   `${name}: ${first.location} ${fmt(first.months[month])} °C, ${match.location} ${fmt(match.months[month])} °C`);
+   `${name}: ${first.label} ${fmt(first.months[month])} °C, ${match.label} ${fmt(match.months[month])} °C`);
   updateView();
  }
 
- caseSelect.property('disabled', false).on('change', updatePair);
+ caseSelect.property('disabled', false).on('change', () => {
+  updatePair();
+  selectLocation(first.location);
+ });
+ otherSelect.property('disabled', false).on('change', updatePair);
+ document.getElementById('flight-reveal').addEventListener('click', () => {
+  caseSelect.property('value', london);
+  otherSelect.property('value', 'auto');
+  selectLocation('London');
+  showMonths = false;
+  updatePair();
+ });
  toggle.property('disabled', false).on('click', () => {
   showMonths = !showMonths;
   updateView();
@@ -254,7 +290,13 @@ async function init(){
   baseline=d3.rollup(monthly.filter(d=>d.scenario==='historical'&&d.year>=1985&&d.year<=2014),rows=>d3.mean(rows,d=>d.temperature_c),d=>d.location,d=>d.month);
   for(const location of locations)for(const s of scenarios)if(localAnnual(location,s).length!==86)throw new Error(`Incomplete annual series: ${location}/${s}`);
   bindControls();renderTrend();renderLinked();setupWarmingMatch();
+  compactChart.addEventListener('change', () => {
+   W = compactChart.matches ? 510 : 960;
+   renderTrend();
+   renderSeason(seasonalData());
+  });
   setupGlobeFlight().catch(error => console.warn('Globe preview unavailable', error));
- }catch(error){console.error(error);document.getElementById('match-result').textContent='Temperature projections could not load. Try reloading the page.';document.getElementById('status').textContent='The climate data could not be loaded. Please reload the page. For local use, serve this folder with an HTTP server as described in the README.';}
+ }catch(error){console.error(error);document.getElementById('evidence').hidden=false;document.getElementById('match-result').textContent='Temperature projections could not load. Try reloading the page.';document.getElementById('status').textContent='The climate data could not be loaded. Please reload the page. For local use, serve this folder with an HTTP server as described in the README.';}
 }
+setupStory();
 init();

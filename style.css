@@ -173,3 +173,89 @@
   .flight-copy { padding-bottom: 24px; }
   .flight-destinations { margin: .45rem 0; }
 }
+
+/* A single story surface, from the globe to the evidence. */
+#story { max-width: none; padding: 0; }
+#story [hidden] { display: none; }
+.flight-actions { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.flight-actions a {
+  font-size: .875rem;
+  padding: 10px 13px;
+  border-radius: 5px;
+}
+#flight-city-story { color: #ffddc8; border: 1px solid #aec0ed67; text-decoration: none; }
+#flight-city-story:hover { background: #252d47; }
+.evidence-banner {
+  background: #11182f;
+  color: #fbf3ee;
+  border-bottom: 1px solid #263354;
+}
+.evidence-inner, .evidence-paper, .story-end {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 44px);
+}
+.evidence-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 21px;
+  font-size: .875rem;
+  color: #cdd8f1;
+}
+.evidence-topline a { color: #ffcfad; }
+.evidence-banner .eyebrow { color: #ffcfad; margin-top: 12px; }
+.evidence-banner h2 {
+  font-family: Georgia, serif;
+  max-width: 24ch;
+  font-size: clamp(2.35rem, 5.15vw, 4.35rem);
+  line-height: 1.05;
+}
+#evidence-intro { max-width: 64ch; color: #dde5f9; line-height: 1.65; margin-block: 15px 23px; }
+.story-views { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 22px; }
+.story-views a {
+  font-size: .875rem;
+  text-decoration: none;
+  border: 1px solid #8f9ebd80;
+  color: #edf0f9;
+  padding: 8px 12px;
+  border-radius: 5px;
+}
+.story-views a:hover, .story-views a[aria-current] { background: #ffdcc5; border-color: #ffdcc5; color: #262638; }
+.evidence-banner :focus-visible { outline-color: #ffdcc5; }
+.evidence-paper { padding-top: 26px; }
+.evidence-paper > section { animation: enter-story .32s ease-out; }
+@keyframes enter-story { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.evidence-paper .chart-section { padding: 0 0 26px; }
+#shared-controls .period-controls { margin: 12px 0 24px; }
+#shared-controls .status { margin-bottom: 0; }
+.evidence-paper .year-card { border-top: 0; padding-top: 0; }
+.pair-controls { display: flex; gap: 12px; flex-wrap: wrap; }
+.pair-controls select { width: 100%; }
+.year-gaps { gap: clamp(26px, 6vw, 65px); }
+.story-actions { margin-block: 20px 26px; }
+.story-actions a {
+  display: inline-block;
+  padding: 11px 14px;
+  border: 1px solid #becde5;
+  border-radius: 5px;
+  text-decoration: none;
+  font-weight: bold;
+}
+.story-actions a:hover { background: #eef3fc; }
+.story-end .takeaway { border-bottom: 1px solid var(--line); }
+.story-end .methods { border-top: 0; }
+#top:not([hidden]) ~ .story-end #takeaway { display: none; }
+#progress { margin: 0; padding: 20px 0; }
+@media (max-width: 650px) {
+  .evidence-banner .eyebrow { margin-top: 0; }
+  .pair-controls { width: 100%; }
+  .pair-controls > label { flex: 1 1 175px; }
+  .evidence-paper .chart-host { min-width: 0; }
+  .flight-actions a { padding: 7px 9px; font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .evidence-paper > section { animation: none; }
+}

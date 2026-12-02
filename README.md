@@ -1,6 +1,6 @@
 # Beyond the Yearly Average
 
-DSC 106 final project initial prototype, November 18, 2026.
+DSC 106 final project.
 
 **Team:** David Yang, Nam Ngo, Jun Tao Wang, Eric Che.
 
@@ -18,14 +18,10 @@ Open http://localhost:8000. Opening `index.html` directly with `file://` will no
 
 ## Interactions
 
-- Choose a location and one or more emissions pathways.
-- Switch the full timeline between annual anomalies and trailing 20-year averages.
-- Brush a period on the timeline; the monthly chart and location table update together.
-- Use the numeric year fields or presets as keyboard-accessible alternatives to brushing.
-- Select a location in the comparison table; all location-specific views update.
-- Hover charts or focus monthly points to inspect values.
-- Open the monthly data table in Data & methods, or download the CSVs.
-- Reset restores San Diego, all pathways, 2081–2100, and 20-year averages.
+- Drag or use the arrow keys to rotate the globe. Scroll over it or use plus and minus to zoom. Choose a city and open its warming story.
+- Follow the London–New York story to compare annual averages and reveal differences month by month. Choose any two distinct city and pathway combinations, or let the closest-match option find another city with similar annual warming.
+- The trend, seasonal, and city comparison views share the selected location, pathways, and years. Set the range with the year form, presets, or by dragging the trend chart.
+- Open the monthly data table in Data & methods, or download the annual and monthly CSVs.
 
 ## Data and calculations
 
@@ -43,10 +39,8 @@ These are coarse nearest-grid-cell outputs from one model member, not observed c
 
 Keep `index.html`, `app.js`, and `style.css` at the repository root. Publish the `main` branch, root folder, in Settings → Pages. `.nojekyll` avoids Jekyll processing. The repository link is in the page footer.
 
-## Prototype rubric
-
-The page includes working D3 visualizations and linked interactions, basic explanatory text and annotations, and two visible prototype writeups of five sentences each: completed work and anticipated design challenges. A publicly accessible repository and deployed GitHub Pages URL complete the submission requirements. Submit the deployed site URL on Gradescope.
-
 ## Credits
 
 D3 v7, copyright Mike Bostock, ISC license (license notice retained in `vendor/d3.min.js`).
+
+Globe outlines use Natural Earth’s public-domain 1:110m land data.

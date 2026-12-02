@@ -1,10 +1,4 @@
 /* Natural Earth land, 1:110m scale, public domain. */
-const resetGlobeOnReload =
- performance.getEntriesByType('navigation')[0]?.type === 'reload' &&
- ['', '#top'].includes(location.hash);
-
-if (resetGlobeOnReload) history.scrollRestoration = 'manual';
-
 async function setupGlobeFlight() {
  const land = await d3.json('data/globe-land.geojson');
  const flight = document.querySelector('.flight');
@@ -25,7 +19,7 @@ async function setupGlobeFlight() {
  const kicker = document.getElementById('flight-kicker');
  const title = document.getElementById('flight-title');
  const description = document.getElementById('flight-description');
- const reveal = document.getElementById('flight-reveal');
+ const cityStory = document.getElementById('flight-city-story');
  const cityButtons = [...flight.querySelectorAll('[data-city]')];
  const globe = {type: 'Sphere'};
  const grid = d3.geoGraticule().step([20, 20])();
@@ -107,17 +101,18 @@ async function setupGlobeFlight() {
   const key = stage === 1 ? `${stage}:${selectedCity}` : String(stage);
   if (key === copyKey) return;
   copyKey = key;
-  reveal.hidden = stage !== 1;
+  cityStory.hidden = stage !== 1;
   highlightCity(stage === 1 ? selectedCity : null);
 
   if (stage === 0) {
    kicker.textContent = 'A warming world';
    title.innerHTML = 'Beyond the <em>yearly average.</em>';
-   description.textContent = 'If two cities warm by nearly the same amount over a year, will their Aprils look the same?';
+   description.textContent = 'London and New York can land within 0.02 °C of each other in projected annual warming. How far apart can they get in a single month?';
   } else {
    const value = periodAnnual(selectedCity, londonCase, range);
    kicker.textContent = '2081–2100 · SSP5-8.5';
    title.textContent = selectedCity;
+   cityStory.textContent = `Explore warming near ${selectedCity}`;
    description.textContent = `The model projects ${fmt(value)} °C of average warming near ${selectedCity} relative to 1985–2014. What changes when we look inside the year?`;
 
   }
@@ -265,28 +260,14 @@ async function setupGlobeFlight() {
   event.preventDefault();
  });
 
- cityButtons.forEach(button => button.addEventListener('click', () => {
-  const city = button.dataset.city;
-  goTo(city, cities[city]);
- }));
- reveal.addEventListener('click', () => {
-  const selector = document.getElementById('match-case');
-  const option = [...selector.options].find(item => item.textContent === 'London · SSP5-8.5');
-  if (option) {
-   selector.value = option.value;
-   selector.dispatchEvent(new Event('change'));
-  }
-  if (!document.getElementById('match-chart').classList.contains('is-monthly')) {
-   document.getElementById('match-toggle').click();
-  }
+ cityButtons.forEach(button => {
+  button.disabled = false;
+  button.addEventListener('click', () => {
+   const city = button.dataset.city;
+   goTo(city, cities[city]);
+  });
  });
- flight.hidden = false;
- if (resetGlobeOnReload && ['', '#top'].includes(location.hash)) {
-  window.scrollTo({top: 0, behavior: 'instant'});
- } else if (location.hash && location.hash !== '#top') {
-  // The globe adds scroll height above the charts once its map has loaded.
-  document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior: 'instant'});
- }
+ cityStory.addEventListener('click', () => selectLocation(selectedCity));
  new ResizeObserver(requestRender).observe(scene);
  reduced.addEventListener('change', () => { cancelTravel(); requestRender(); });
  render();
