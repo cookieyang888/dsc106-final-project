@@ -16,30 +16,18 @@
         <button type="button" disabled data-city="San Diego">San Diego</button>
         <button type="button" disabled data-city="New Delhi">New Delhi</button>
       </nav>
-      <div class="flight-actions">
-        <a id="flight-city-story" href="#explore" data-story-target="explore" hidden>Explore this city</a>
-      </div>
+      <nav class="flight-actions" aria-label="Open a climate chart">
+        <a href="#explore" data-story-target="explore" aria-haspopup="dialog" aria-controls="evidence">Warming over time</a>
+        <a href="#seasonal" data-story-target="seasonal" aria-haspopup="dialog" aria-controls="evidence">Seasonal patterns</a>
+        <a href="#match" data-story-target="match" aria-haspopup="dialog" aria-controls="evidence">Monthly comparison</a>
+      </nav>
     </div>
     <p class="flight-gestures">Drag to rotate · Scroll over the globe to zoom</p>
   </div>
 </section>
-<section id="evidence" class="evidence" aria-labelledby="evidence-title" hidden>
-  <header class="evidence-banner">
-    <div class="evidence-inner">
-      <div class="evidence-topline">
-        <a href="#top" data-story-target="top">Back to the globe</a>
-        <span id="story-location"></span>
-      </div>
-      <p class="eyebrow">BEYOND THE YEARLY AVERAGE</p>
-      <h2 id="evidence-title" tabindex="-1">When do the pathways pull apart?</h2>
-      <p id="evidence-intro">Compare annual values with the 20-year average. Use the selected years to compare warming across all four cities below.</p>
-      <nav class="story-views" aria-label="Explore the evidence">
-        <a href="#explore" data-story-target="explore" aria-current="step">Warming over time</a>
-        <a href="#seasonal" data-story-target="seasonal">Seasonal patterns</a>
-        <a href="#match" data-story-target="match">Monthly comparison</a>
-      </nav>
-    </div>
-  </header>
+<dialog id="evidence" class="evidence" aria-label="Climate charts">
+  <button id="evidence-close" type="button" aria-label="Back to globe" title="Back to globe">×</button>
+  <div id="evidence-scroll">
   <div class="evidence-paper">
     <div id="shared-controls" hidden>
 <div class="controls"><label class="control-label" for="location">Location<select id="location"><option>San Diego</option><option>New York</option><option selected>London</option><option>New Delhi</option></select></label><fieldset id="scenarios"><legend>Emissions pathway <span class="secondary">· select one or more</span></legend><label><input type="checkbox" value="ssp126" checked><span class="swatch low"></span>SSP1-2.6 <span class="pathway-note">Low</span></label><label><input type="checkbox" value="ssp245" checked><span class="swatch mid"></span>SSP2-4.5 <span class="pathway-note">Intermediate</span></label><label><input type="checkbox" value="ssp585" checked><span class="swatch high"></span>SSP5-8.5 <span class="pathway-note">Very high</span></label></fieldset><button id="reset" type="button" class="quiet-button">Reset exploration</button></div>
@@ -85,20 +73,23 @@
       <div class="year-legend" aria-hidden="true" hidden><span class="year-scale-min"></span><span class="year-ramp"></span><span class="year-scale-max"></span></div>
       <div class="year-gaps" aria-hidden="true" hidden>
         <div><span>Annual gap</span><strong id="annual-gap"></strong></div>
-
         <div><span id="month-gap-label"></span><strong id="month-gap"></strong></div>
       </div>
-      <div class="year-action"><button id="match-toggle" type="button" aria-controls="match-chart" disabled hidden>Show the annual average</button><p id="match-result" role="status">Choose two different cities to compare their warming.</p></div>
+      <div class="year-action"><button id="match-toggle" type="button" aria-controls="match-chart" disabled hidden>Reveal the months</button><p id="match-result" role="status">Choose two different cities to compare their warming.</p></div>
     </section>
   </div>
-</section>
+  </div>
+  <div id="tooltip" role="tooltip" hidden></div>
+</dialog>
 <div class="story-end">
   <section id="takeaway" class="takeaway" aria-labelledby="takeaway-title">
     <p class="eyebrow">WHAT THE AVERAGE LEAVES OUT</p>
-    <h2 id="takeaway-title">Similar averages can hide different seasons.</h2>
-    <p>For example, under SSP2-4.5, projected warming near New Delhi and New York in 2081–2100 differs by <strong>0.35 °C</strong> annually and <strong>2.92 °C</strong> in April. When you compare cities, check how the annual gap changes from month to month.</p>
+    <h2 id="takeaway-title">A yearly average can hide when cities warm differently.</h2>
+    <p>Compare the same months under the same emissions pathway and years to see when the gap is largest. For example, under SSP2-4.5 in 2081–2100, projected warming near New Delhi and New York differs by <strong>0.35 °C</strong> in the annual average and <strong>2.92 °C</strong> in April.</p>
   </section>
 <section id="methods" class="methods"><div><p class="eyebrow">READING THE DATA</p><h2>One model.<br>A window into possibilities.</h2></div><div><p>The globe uses Natural Earth’s public-domain 1:110m land boundaries. The temperature results come from <strong>CMIP6 CESM2 / NCAR</strong>, member <code>r4i1p1f1</code>, native grid <code>gn</code>, monthly near-surface air temperature (<code>tas</code>). Locations refer to the nearest coarse model grid cell, not observed city temperatures. Scenario labels identify alternative pathways; they are not probabilities.</p><p>All changes use <strong>1985–2014 as the baseline</strong>, not a preindustrial baseline. Annual means are weighted by days in the model’s no-leap calendar. The trend view uses trailing 20-year means, labeled by the last year in each window; the first complete scenario-only window ends in 2034. Faint lines preserve annual variability.</p><p>The seasonal view averages each calendar month across your selected years and subtracts that month’s historical average. The comparison table averages annual anomalies over the same selected period. A single model member does not represent the range of model uncertainty, and these local anomalies should not be read as global warming targets.</p><div class="source-links"><a href="https://storage.googleapis.com/cmip6/cmip6-zarr-consolidated-stores.csv">CMIP6 source catalog</a><a href="data/source_metadata.json">Exact model sources</a><a href="data/climate_annual.csv" download>Annual data CSV</a><a href="data/climate_monthly.csv" download>Monthly data CSV</a></div><details><summary>View monthly values for this selection</summary><div class="data-table-wrap"><table id="monthly-table"><caption id="monthly-caption"></caption><thead><tr><th scope="col">Month</th><th scope="col">SSP1-2.6 (°C)</th><th scope="col">SSP2-4.5 (°C)</th><th scope="col">SSP5-8.5 (°C)</th></tr></thead><tbody></tbody></table></div></details></div></section>
-<footer><div><strong>Beyond the Yearly Average</strong><p>David Yang · Nam Ngo · Jun Tao Wang · Eric Che</p></div><div>DSC 106 · Final project<br><a href="#top" data-story-target="top">Return to the globe</a><br><a id="repo-link" href="https://github.com/cookieyang888/dsc106-final-project">View source on GitHub</a></div></footer>
-</div></main><div id="tooltip" role="tooltip" hidden></div><noscript><p class="no-script">This interactive explanation requires JavaScript. The dataset downloads and methods remain available above.</p></noscript>
+</div>
+</main>
+<footer class="site-footer"><div><strong>Beyond the Yearly Average</strong><p>David Yang · Nam Ngo · Jun Tao Wang · Eric Che</p></div><div>DSC 106 · Final project<br><a id="repo-link" href="https://github.com/cookieyang888/dsc106-final-project">View source on GitHub</a></div></footer>
+<noscript><p class="no-script">This interactive explanation requires JavaScript. Download the <a href="data/climate_annual.csv">annual data</a> or <a href="data/climate_monthly.csv">monthly data</a>.</p></noscript>
 </body></html>

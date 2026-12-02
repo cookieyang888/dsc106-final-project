@@ -1,75 +1,60 @@
 /* The globe introduces the place. Each view answers a question about it. */
 function setupStory() {
- const chapters = {
-  explore: {
-   title: 'When do the pathways pull apart?',
-   intro: 'Compare annual values with the 20-year average. Use the selected years to compare warming across all four cities below.'
-  },
-  seasonal: {
-   title: 'Does every month warm by the same amount?',
-   intro: 'Compare each month with its historical average. Change the selected years to see how the seasonal pattern develops.'
-  },
-  match: {
-   title: 'How does warming compare month by month?',
-   intro: 'See how the gap in projected warming changes through the year.'
-  }
- };
- const globeSection = document.getElementById('top');
+ const links = [...document.querySelectorAll('.flight-actions [data-story-target]')];
+ const chapters = new Map(links.map(link => [link.dataset.storyTarget, link.textContent.trim()]));
  const evidence = document.getElementById('evidence');
- const title = document.getElementById('evidence-title');
- const storyLocation = document.getElementById('story-location');
- const links = [...document.querySelectorAll('.story-views [data-story-target]')];
- const storyEnd = new Set(['methods', 'takeaway']);
- let active = 'explore';
+ const closeButton = document.getElementById('evidence-close');
+ const scrollRegion = document.getElementById('evidence-scroll');
+ const globeSections = new Set(['methods', 'takeaway']);
 
- function updateLocation() {
-  storyLocation.textContent = active === 'match'
-   ? `${period()} · projected warming`
-   : `${state.location} · ${period()}`;
- }
-
- function showChapter(id, moveFocus = false) {
-  const chapter = id === 'compare' ? 'explore' : id;
-  if (Object.hasOwn(chapters, chapter)) active = chapter;
-  else if (id === 'top' || id === '') active = 'top';
-  else if (!storyEnd.has(id) || active === 'top') active = 'explore';
-  const isGlobe = active === 'top';
-  globeSection.hidden = !isGlobe;
-  evidence.hidden = isGlobe;
-  if (!isGlobe) {
-   const step = chapters[active];
-   for (const name of Object.keys(chapters)) {
-    document.getElementById(name).hidden = name !== active;
-   }
-   document.getElementById('shared-controls').hidden = active === 'match';
-   title.textContent = step.title;
-   document.getElementById('evidence-intro').textContent = step.intro;
-   for (const link of links) {
-    if (link.dataset.storyTarget === active) link.setAttribute('aria-current', 'step');
-    else link.removeAttribute('aria-current');
-   }
-   updateLocation();
+ function showChapter(id) {
+  hideTip();
+  if (id === 'top' || id === '' || globeSections.has(id)) {
+   if (evidence.open) evidence.close();
+   if (globeSections.has(id)) document.getElementById(id).scrollIntoView({behavior: 'instant'});
+   return;
   }
-  if (id === 'compare' || storyEnd.has(id)) {
-   document.getElementById(id).scrollIntoView({block: 'start'});
-   if (moveFocus) document.getElementById(id).querySelector('h2, h3, summary')?.focus({preventScroll: true});
-  } else {
+
+  const active = chapters.has(id) ? id : 'explore';
+
+  for (const name of chapters.keys()) {
+   document.getElementById(name).hidden = name !== active;
+  }
+  document.getElementById('shared-controls').hidden = active === 'match';
+  evidence.setAttribute('aria-label', chapters.get(active));
+  if (!evidence.open) {
+   evidence.showModal();
    window.scrollTo({top: 0, behavior: 'instant'});
-   if (moveFocus) (isGlobe ? document.getElementById('flight-title') : title).focus({preventScroll: true});
+  }
+
+  scrollRegion.scrollTop = 0;
+  if (id === 'compare') {
+   const target = document.getElementById('compare');
+   scrollRegion.scrollTop = target.getBoundingClientRect().top - scrollRegion.getBoundingClientRect().top;
   }
  }
 
- document.getElementById('flight-title').tabIndex = -1;
- document.getElementById('takeaway-title').tabIndex = -1;
- document.addEventListener('click', event => {
-  const link = event.target.closest('[data-story-target]');
-  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  const target = link.dataset.storyTarget;
-  if (location.hash !== `#${target}`) history.pushState(null, '', `#${target}`);
-  showChapter(target, true);
+ closeButton.addEventListener('click', () => evidence.close());
+ evidence.addEventListener('click', event => {
+  if (event.target === evidence) evidence.close();
+ });
+ evidence.addEventListener('close', () => {
+  hideTip();
+  if (evidence.open || globeSections.has(location.hash.slice(1))) return;
+  window.scrollTo({top: 0, behavior: 'instant'});
+  if (location.hash && location.hash !== '#top') history.replaceState(null, '', '#top');
+ });
+
+ links.forEach(link => {
+  link.addEventListener('click', event => {
+   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+   event.preventDefault();
+   const target = link.dataset.storyTarget;
+   document.dispatchEvent(new Event('globe-chapter'));
+   if (location.hash !== `#${target}`) history.pushState(null, '', `#${target}`);
+   showChapter(target);
+  });
  });
  window.addEventListener('hashchange', () => showChapter(location.hash.slice(1)));
- document.addEventListener('climate-selection', updateLocation);
  showChapter(location.hash.slice(1));
 }

@@ -19,7 +19,6 @@ async function setupGlobeFlight() {
  const kicker = document.getElementById('flight-kicker');
  const title = document.getElementById('flight-title');
  const description = document.getElementById('flight-description');
- const cityStory = document.getElementById('flight-city-story');
  const cityButtons = [...flight.querySelectorAll('[data-city]')];
  const globe = {type: 'Sphere'};
  const grid = d3.geoGraticule().step([20, 20])();
@@ -101,7 +100,6 @@ async function setupGlobeFlight() {
   const key = stage === 1 ? `${stage}:${selectedCity}` : String(stage);
   if (key === copyKey) return;
   copyKey = key;
-  cityStory.hidden = stage !== 1;
   highlightCity(stage === 1 ? selectedCity : null);
 
   if (stage === 0) {
@@ -112,7 +110,6 @@ async function setupGlobeFlight() {
    const value = periodAnnual(selectedCity, londonCase, range);
    kicker.textContent = '2081–2100 · SSP5-8.5';
    title.textContent = selectedCity;
-   cityStory.textContent = `Explore warming near ${selectedCity}`;
    description.textContent = `The model projects ${fmt(value)} °C of average warming near ${selectedCity} relative to 1985–2014. What changes when we look inside the year?`;
 
   }
@@ -267,7 +264,10 @@ async function setupGlobeFlight() {
    goTo(city, cities[city]);
   });
  });
- cityStory.addEventListener('click', () => selectLocation(selectedCity));
+ document.addEventListener('globe-chapter', () => {
+  const city = travel?.city ?? (chapter === 1 ? selectedCity : null);
+  if (city && city !== state.location) selectLocation(city);
+ });
  new ResizeObserver(requestRender).observe(scene);
  reduced.addEventListener('change', () => { cancelTravel(); requestRender(); });
  render();

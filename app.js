@@ -185,7 +185,7 @@ function setupMonthlyComparison() {
  const cityChoices = ['comparison-city-a', 'comparison-city-b'].map(id => document.getElementById(id));
  const pathwayChoice = document.getElementById('comparison-pathway');
  let projections = [];
- let showMonths = true;
+ let showMonths = false;
  let selectedMonth;
 
  const strips = chart.selectAll('.year-strip').data([0, 1]).join('div').attr('class', 'year-strip');
@@ -193,7 +193,8 @@ function setupMonthlyComparison() {
  captions.append('span');
  captions.append('strong');
  const tracks = strips.append('div').attr('class', 'year-track').attr('aria-hidden', 'true');
- const cells = tracks.selectAll('span').data(d3.range(12)).join('span');
+ const cells = tracks.selectAll('span').data(d3.range(12)).join('span')
+  .style('--month-delay', month => `${month * 20}ms`);
  const monthPicker = chart.append('div').attr('class', 'year-months')
   .attr('role', 'group').attr('aria-label', 'Inspect monthly warming');
  const monthButtons = monthPicker.selectAll('button').data(monthNames).join('button')
@@ -233,7 +234,7 @@ function setupMonthlyComparison() {
  function updateView() {
   chart.classed('is-monthly', showMonths);
   gaps.property('hidden', !showMonths);
-  toggle.text(showMonths ? 'Show the annual average' : 'Show the months');
+  toggle.text(showMonths ? 'Show the annual average' : 'Reveal the months');
   monthPicker.property('hidden', !showMonths);
   updateSelection();
  }
@@ -272,7 +273,7 @@ function setupMonthlyComparison() {
   if (firstComparison) {
    const [first, second] = projections;
    selectedMonth = d3.greatest(d3.range(12), month => Math.abs(first.months[month] - second.months[month]));
-   showMonths = true;
+   showMonths = false;
   }
   renderProjections();
  }
