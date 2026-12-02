@@ -26,9 +26,13 @@
 }
 .year-heading p, .city-pair-controls p { color: var(--muted); font-size: .875rem; line-height: 1.55; }
 .year-heading p { margin: 7px 0 0; }
-.city-pair-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; max-width: 360px; margin-block: 16px; }
+.city-pair-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 580px; margin-block: 16px; }
 .city-pair-controls p { grid-column: 1 / -1; margin: 0; }
 .city-pair-controls select { width: 100%; min-width: 0; }
+@media (max-width: 540px) {
+  .city-pair-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 360px; }
+  .comparison-pathway-label { grid-column: 1 / -1; }
+}
 .year-chart { margin-top: 22px; }
 .year-strip + .year-strip { margin-top: 17px; }
 .year-caption { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 8px; font-size: .875rem; }

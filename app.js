@@ -164,7 +164,6 @@ function bindControls(){
 }
 function setupMonthlyComparison() {
  const range = [2081, 2100];
- const scenario = 'ssp245';
  const formatAnnual = d3.format('+.3f');
  const color = d3.scaleLinear()
   .domain([-1, 0, 2, 4, 6, 8])
@@ -175,6 +174,7 @@ function setupMonthlyComparison() {
  const result = d3.select('#match-result');
  const legend = d3.select('#match .year-legend');
  const cityChoices = ['comparison-city-a', 'comparison-city-b'].map(id => document.getElementById(id));
+ const pathwayChoice = document.getElementById('comparison-pathway');
  let projections = [];
  let showMonths = true;
  let selectedMonth;
@@ -196,7 +196,7 @@ function setupMonthlyComparison() {
 
  const gaps = d3.select('.year-gaps');
 
- function projectionFor(location) {
+ function projectionFor(location, scenario) {
   return {
    label: `${location} · ${names[scenario]}`,
    annual: periodAnnual(location, scenario, range),
@@ -242,7 +242,7 @@ function setupMonthlyComparison() {
   updateView();
  }
 
- function updateCityChoices() {
+ function updateComparison() {
   const cities = cityChoices.map(select => select.value);
   cityChoices.forEach((select, index) => {
    for (const option of select.options) option.disabled = Boolean(option.value) && option.value === cities[1 - index];
@@ -258,7 +258,8 @@ function setupMonthlyComparison() {
    return;
   }
   const firstComparison = projections.length === 0;
-  projections = cities.map(projectionFor);
+  const scenario = pathwayChoice.value;
+  projections = cities.map(city => projectionFor(city, scenario));
   if (firstComparison) {
    const [first, second] = projections;
    selectedMonth = d3.greatest(d3.range(12), month => Math.abs(first.months[month] - second.months[month]));
@@ -271,13 +272,17 @@ function setupMonthlyComparison() {
   for (const city of locations) select.add(new Option(city, city));
   select.value = '';
   select.disabled = false;
-  select.addEventListener('change', updateCityChoices);
+  select.addEventListener('change', updateComparison);
  });
+ for (const scenario of scenarios) pathwayChoice.add(new Option(names[scenario], scenario));
+ pathwayChoice.value = 'ssp245';
+ pathwayChoice.disabled = false;
+ pathwayChoice.addEventListener('change', updateComparison);
  toggle.on('click', () => {
   showMonths = !showMonths;
   updateView();
  });
- updateCityChoices();
+ updateComparison();
 }
 
 async function init(){
