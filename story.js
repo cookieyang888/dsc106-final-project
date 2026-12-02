@@ -1,30 +1,26 @@
 /* The globe introduces the place. Each view answers a question about it. */
 function setupStory() {
  const chapters = {
-  match: {
-   title: 'How does warming compare month by month?',
-   intro: 'See how the gap in projected warming changes through the year.',
-   next: ['explore', 'Follow the warming over time']
-  },
   explore: {
    title: 'When do the pathways pull apart?',
-   intro: 'Compare annual values with the 20-year average. Use the selected years to compare warming across all four cities below.',
-   next: ['seasonal', 'Look inside the selected years']
+   intro: 'Compare annual values with the 20-year average. Use the selected years to compare warming across all four cities below.'
   },
   seasonal: {
    title: 'Does every month warm by the same amount?',
-   intro: 'Compare each month with its historical average. Change the selected years to see how the seasonal pattern develops.',
-   next: ['takeaway', 'See what the average leaves out']
+   intro: 'Compare each month with its historical average. Change the selected years to see how the seasonal pattern develops.'
+  },
+  match: {
+   title: 'How does warming compare month by month?',
+   intro: 'See how the gap in projected warming changes through the year.'
   }
  };
  const globeSection = document.getElementById('top');
  const evidence = document.getElementById('evidence');
  const title = document.getElementById('evidence-title');
- const storyNext = document.getElementById('story-next');
  const storyLocation = document.getElementById('story-location');
  const links = [...document.querySelectorAll('.story-views [data-story-target]')];
- const aboveStory = new Set(['methods', 'progress', 'takeaway']);
- let active = 'match';
+ const storyEnd = new Set(['methods', 'takeaway']);
+ let active = 'explore';
 
  function updateLocation() {
   storyLocation.textContent = active === 'match'
@@ -36,7 +32,7 @@ function setupStory() {
   const chapter = id === 'compare' ? 'explore' : id;
   if (Object.hasOwn(chapters, chapter)) active = chapter;
   else if (id === 'top' || id === '') active = 'top';
-  else if (!aboveStory.has(id) || active === 'top') active = 'match';
+  else if (!storyEnd.has(id) || active === 'top') active = 'explore';
   const isGlobe = active === 'top';
   globeSection.hidden = !isGlobe;
   evidence.hidden = isGlobe;
@@ -48,17 +44,13 @@ function setupStory() {
    document.getElementById('shared-controls').hidden = active === 'match';
    title.textContent = step.title;
    document.getElementById('evidence-intro').textContent = step.intro;
-   const [next, label] = step.next;
-   storyNext.href = `#${next}`;
-   storyNext.dataset.storyTarget = next;
-   storyNext.textContent = label;
    for (const link of links) {
     if (link.dataset.storyTarget === active) link.setAttribute('aria-current', 'step');
     else link.removeAttribute('aria-current');
    }
    updateLocation();
   }
-  if (id === 'compare' || aboveStory.has(id)) {
+  if (id === 'compare' || storyEnd.has(id)) {
    document.getElementById(id).scrollIntoView({block: 'start'});
    if (moveFocus) document.getElementById(id).querySelector('h2, h3, summary')?.focus({preventScroll: true});
   } else {
