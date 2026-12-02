@@ -167,14 +167,21 @@ function bindControls(){
 }
 function setupMonthlyComparison() {
  const formatAnnual = d3.format('+.3f');
+ // The annual and monthly values across all selectable year ranges fit these bounds.
  const color = d3.scaleLinear()
-  .domain([-1, 0, 2, 4, 6, 8])
+  .domain([-5, -2, 1, 4, 7, 10])
   .range(['#f3f6fc', '#e9effa', '#c3d3ef', '#8aa7df', '#526fb1', '#293c78'])
   .clamp(true);
  const chart = d3.select('#match-chart');
  const toggle = d3.select('#match-toggle');
  const result = d3.select('#match-result');
  const legend = d3.select('#match .year-legend');
+ const [colorMin, colorMax] = d3.extent(color.domain());
+ const formatColorBound = d3.format('+d');
+ legend.select('.year-scale-min').text(`${formatColorBound(colorMin)} °C`);
+ legend.select('.year-scale-max').text(`${formatColorBound(colorMax)} °C`);
+ const stops = color.domain().map(value => `${color(value)} ${100 * (value - colorMin) / (colorMax - colorMin)}%`);
+ legend.select('.year-ramp').style('background-image', `linear-gradient(to right, ${stops.join(', ')})`);
  const cityChoices = ['comparison-city-a', 'comparison-city-b'].map(id => document.getElementById(id));
  const pathwayChoice = document.getElementById('comparison-pathway');
  let projections = [];
