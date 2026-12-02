@@ -28,7 +28,7 @@ function setupStory() {
 
  function updateLocation() {
   storyLocation.textContent = active === 'match'
-   ? '2081–2100 · projected warming'
+   ? `${period()} · projected warming`
    : `${state.location} · ${period()}`;
  }
 

@@ -44,11 +44,25 @@
     <div id="shared-controls" hidden>
 <div class="controls"><label class="control-label" for="location">Location<select id="location"><option>San Diego</option><option>New York</option><option selected>London</option><option>New Delhi</option></select></label><fieldset id="scenarios"><legend>Emissions pathway <span class="secondary">· select one or more</span></legend><label><input type="checkbox" value="ssp126" checked><span class="swatch low"></span>SSP1-2.6 <span class="pathway-note">Low</span></label><label><input type="checkbox" value="ssp245" checked><span class="swatch mid"></span>SSP2-4.5 <span class="pathway-note">Intermediate</span></label><label><input type="checkbox" value="ssp585" checked><span class="swatch high"></span>SSP5-8.5 <span class="pathway-note">Very high</span></label></fieldset><button id="reset" type="button" class="quiet-button">Reset exploration</button></div>
 <p id="status" class="status" role="status" aria-live="polite">Loading climate data…</p>
-<div class="period-controls"><div><strong>Choose a period</strong><p>Use the presets or enter years. The trend chart also supports dragging to select a range.</p></div><form id="year-form"><label for="start">From<input id="start" type="number" min="2015" max="2099" value="2081" required></label><label for="end">To<input id="end" type="number" min="2016" max="2100" value="2100" required></label><button type="submit">Apply years</button></form><div class="presets" aria-label="Suggested periods"><button type="button" data-range="2021,2040">Near term</button><button type="button" data-range="2041,2060">Mid-century</button><button type="button" data-range="2081,2100" aria-pressed="true">Late century</button></div></div><p id="year-error" class="error" role="alert" hidden></p>    </div>
+    </div>
+    <div class="period-controls">
+      <div><strong>Choose a period</strong><p>Use a preset or enter a year range.</p></div>
+      <form id="year-form">
+        <label for="start">From<input id="start" type="number" min="2015" max="2099" value="2081" required></label>
+        <label for="end">To<input id="end" type="number" min="2016" max="2100" value="2100" required></label>
+        <button type="submit">Apply years</button>
+      </form>
+      <div class="presets" aria-label="Suggested periods">
+        <button type="button" data-range="2021,2040">Near term</button>
+        <button type="button" data-range="2041,2060">Mid-century</button>
+        <button type="button" data-range="2081,2100" aria-pressed="true">Late century</button>
+      </div>
+    </div>
+    <p id="year-error" class="error" role="alert" hidden></p>
     <section id="match" class="year-card" aria-labelledby="match-title">
       <div class="year-heading">
         <h3 id="match-title">Annual and monthly warming</h3>
-        <p>2081–2100 compared with 1985–2014</p>
+        <p><strong id="monthly-compare-period">2081–2100</strong> compared with 1985–2014</p>
       </div>
       <div id="custom-comparison-controls" class="city-pair-controls" role="group" aria-label="City comparison options" aria-describedby="custom-comparison-pathway">
         <p id="custom-comparison-pathway">The same pathway applies to both cities.</p>

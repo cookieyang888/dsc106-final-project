@@ -85,7 +85,10 @@ function renderTrend(){
   for(const s of state.scenarios){const row=localAnnual(state.location,s).find(d=>d.year===year),value=row[state.view==='smooth'?'rolling_20yr_anomaly_c':'anomaly_c'];html+=`<br>${names[s]}: ${Number.isFinite(value)?fmt(value)+' °C':'20-year window not yet complete'}`;}
   showTip(event,html);
  }).on('pointerleave',()=>{focus.attr('visibility','hidden');hideTip();});
- d3.select('#trend-note').text(state.view==='smooth'?'Thick patterned lines: 20-year trailing averages. Faint lines: individual years. Each average is labeled by the last year of its window; the first full future window ends in 2034.':'Patterned lines show individual annual anomalies. The year selector updates the seasonal and city comparison views; it does not crop this full timeline.');
+ const trendNote = state.view === 'smooth'
+  ? 'Thick patterned lines show 20-year trailing averages and faint lines show individual years. Each average is labeled by the last year of its window. The first full future window ends in 2034.'
+  : 'Patterned lines show individual annual anomalies across the full timeline.';
+ d3.select('#trend-note').text(`${trendNote} Drag across the chart to select a period.`);
 }
 function renderSeason(data){
  const filtered=data.filter(d=>state.scenarios.includes(d.scenario));
@@ -133,7 +136,7 @@ function renderTable(data){
 function renderLinked(){
  hideTip();const data=seasonalData();renderSeason(data);renderComparison();renderTable(data);
  document.querySelectorAll('.place').forEach(e=>e.textContent=state.location);
- ['season-period','compare-period'].forEach(id=>document.getElementById(id).textContent=period());
+ ['season-period','compare-period','monthly-compare-period'].forEach(id=>document.getElementById(id).textContent=period());
  document.getElementById('start').value=state.range[0];document.getElementById('end').value=state.range[1];
  document.getElementById('status').textContent=`${state.location} · ${period()} · ${state.range[1]-state.range[0]+1} years · ${state.scenarios.length} pathway${state.scenarios.length===1?'':'s'} selected. All changes are relative to 1985–2014.`;
  document.querySelectorAll('[data-range]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.range===state.range.join(','))));
@@ -163,7 +166,6 @@ function bindControls(){
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
 }
 function setupMonthlyComparison() {
- const range = [2081, 2100];
  const formatAnnual = d3.format('+.3f');
  const color = d3.scaleLinear()
   .domain([-1, 0, 2, 4, 6, 8])
@@ -199,8 +201,8 @@ function setupMonthlyComparison() {
  function projectionFor(location, scenario) {
   return {
    label: `${location} · ${names[scenario]}`,
-   annual: periodAnnual(location, scenario, range),
-   months: seasonalData(location, range).filter(d => d.scenario === scenario).map(d => d.value)
+   annual: periodAnnual(location, scenario),
+   months: seasonalData(location).filter(d => d.scenario === scenario).map(d => d.value)
   };
  }
 
@@ -278,6 +280,7 @@ function setupMonthlyComparison() {
  pathwayChoice.value = 'ssp245';
  pathwayChoice.disabled = false;
  pathwayChoice.addEventListener('change', updateComparison);
+ document.addEventListener('climate-selection', updateComparison);
  toggle.on('click', () => {
   showMonths = !showMonths;
   updateView();

@@ -224,7 +224,7 @@
 @keyframes enter-story { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 .evidence-paper .chart-section { padding: 0 0 26px; }
 .evidence-paper .comparisons { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 24px; }
-#shared-controls .period-controls { margin: 12px 0 24px; }
+.evidence-paper > .period-controls { margin: 12px 0 24px; }
 #shared-controls .status { margin-bottom: 0; }
 .evidence-paper .year-card { border-top: 0; padding-top: 0; }
 .year-gaps { gap: clamp(26px, 6vw, 65px); }
@@ -245,6 +245,7 @@
 @media (max-width: 650px) {
   .evidence-banner .eyebrow { margin-top: 0; }
   .evidence-paper .chart-host { min-width: 0; }
+  .period-controls #year-form { flex-wrap: wrap; }
   .flight-actions a { padding: 7px 9px; font-size: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
