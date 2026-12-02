@@ -105,15 +105,6 @@
 }
 .flight h1 em { color: #f7b39e; display: block; }
 #flight-description { color: #e4e1ed; max-width: 42ch; line-height: 1.6; }
-#flight-reveal {
-  padding: 11px 16px;
-  border-radius: 5px;
-  background: #ffd4b7;
-  border-color: transparent;
-  color: #1d1728;
-  font-weight: bold;
-  text-decoration: none;
-}
 .flight-destinations {
   position: absolute;
   bottom: 3vh;

@@ -263,13 +263,6 @@ function setupWarmingMatch() {
   selectLocation(first.location);
  });
  otherSelect.property('disabled', false).on('change', updatePair);
- document.getElementById('flight-reveal').addEventListener('click', () => {
-  caseSelect.property('value', london);
-  otherSelect.property('value', 'auto');
-  selectLocation('London');
-  showMonths = false;
-  updatePair();
- });
  toggle.property('disabled', false).on('click', () => {
   showMonths = !showMonths;
   updateView();
