@@ -252,6 +252,7 @@ html:has(.evidence[open]) { overflow: hidden; }
   padding-inline: clamp(18px, 4vw, 44px);
 }
 .site-footer { border-top: 0; background: var(--paper); }
+.site-footer .footer-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .evidence-paper { padding-block: 18px; }
 .evidence-paper h3 { color: #11182f; font-size: clamp(1.35rem, 2.5vw, 1.85rem); }
 .evidence-paper > section { animation: enter-story .32s ease-out; }
